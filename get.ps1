@@ -4,7 +4,7 @@
 # Built 2026-12-02. Windows PowerShell 5.1 or later. Holds no secrets.
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-$want = 'a5d297018a204385d9417fac4bddb47ab66ddf2236b67f30931f278179081434'
+$want = '779555d39154d481cb3d28b21046983af6d881a36db73023a43cd9e59b70e8c4'
 $dir = Join-Path $env:ProgramData 'DTS\GoKit'
 New-Item -ItemType Directory -Path $dir -Force | Out-Null
 $zip = Join-Path $dir 'DTS-GoKit.zip'
