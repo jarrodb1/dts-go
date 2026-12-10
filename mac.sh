@@ -3,7 +3,7 @@
 # Downloads DTS-GoKit-Mac.tar.gz from https://go.diligenttech.net, checks its SHA-256, unpacks it to /Library/DTS/GoKit/Mac
 # and opens the Go menu (asks for this Mac's administrator password). Built 2026-12-09. Holds no secrets.
 set -e
-WANT='52ee45fb513a6fd9d22919831586b37191ff5eb94150707d797071875046eaef'
+WANT='c1a7e2bb4bd367dd8ef20144c381f4d1263d1866336982017b529805dbf0e052'
 TMP="$(mktemp -d)"
 echo 'Downloading the DTS Go kit for Mac...'
 /usr/bin/curl -fsSL -o "$TMP/kit.tar.gz" 'https://go.diligenttech.net/DTS-GoKit-Mac.tar.gz'

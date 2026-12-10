@@ -306,8 +306,26 @@ function Save-ProfileCapture {
             if (Test-Path $d) { $pst += @(Get-ChildItem $d -Filter *.pst -File -ErrorAction SilentlyContinue) }
         }
         $pst = $pst | Sort-Object FullName -Unique
-        $pst | Select-Object FullName, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB) } }, LastWriteTime | Export-Csv (Join-Path $od2 'PST-files.csv') -NoTypeInformation
+        if (@($pst).Count) { $pst | Select-Object FullName, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB) } }, LastWriteTime | Export-Csv (Join-Path $od2 'PST-files.csv') -NoTypeInformation }
+        else { Set-Content (Join-Path $od2 'PST-files.csv') '"FullName","MB","LastWriteTime"' -Encoding ASCII }
         Add-R 'Outlook' 'PST files' (@($pst).Count)
+        # Outlook profiles and the mail accounts in each (classic Outlook; names only)
+        $olRoot = 'HKCU:\Software\Microsoft\Office\16.0\Outlook'
+        $defProf = Get-RegValue $olRoot 'DefaultProfile'
+        $olRows = New-Object System.Collections.Generic.List[object]
+        foreach ($prof in @(Get-ChildItem (Join-Path $olRoot 'Profiles') -ErrorAction SilentlyContinue)) {
+            $acctKey = Join-Path $prof.PSPath '9375CFF0413111d3B88A00104B2A6676'
+            foreach ($ak in @(Get-ChildItem $acctKey -ErrorAction SilentlyContinue)) {
+                $raw = (Get-ItemProperty $ak.PSPath -ErrorAction SilentlyContinue).'Account Name'
+                if ($raw) {
+                    $name = if ($raw -is [byte[]]) { [Text.Encoding]::Unicode.GetString($raw).TrimEnd([char]0) } else { ([string]$raw).TrimEnd([char]0) }
+                    $olRows.Add([pscustomobject]@{ Profile = $prof.PSChildName; Default = ($prof.PSChildName -eq $defProf); Account = $name })
+                    Add-R 'Outlook' ("Profile '{0}'{1}" -f $prof.PSChildName, $(if ($prof.PSChildName -eq $defProf) { ' (default)' } else { '' })) $name
+                }
+            }
+        }
+        $olRows | Export-Csv (Join-Path $od2 'OutlookAccounts.csv') -NoTypeInformation
+        if (-not $olRows.Count) { Add-R 'Outlook' 'Classic Outlook accounts' '(none found)' 'INFO' }
     } catch { Add-L 'Outlook' $_.Exception.Message 'ERROR' }
 
     # ---- 9. Wallpaper -------------------------------------------------------------
@@ -323,6 +341,15 @@ function Save-ProfileCapture {
         $tw = "$env:APPDATA\Microsoft\Windows\Themes\TranscodedWallpaper"
         if (Test-Path $tw) { Copy-Item $tw (Join-Path $wd 'TranscodedWallpaper.jpg') -Force }
         $kind = switch ($btype) { 0 { 'picture' } 1 { 'solid color' } 2 { 'slideshow' } 3 { 'Spotlight' } default { 'picture' } }
+        # Slideshow: the source folder lives in slideshow.ini (ImagesRootPath); interval/shuffle in the registry
+        $ssIni = "$env:APPDATA\Microsoft\Windows\Themes\slideshow.ini"
+        if (Test-Path $ssIni) {
+            Copy-Item $ssIni $wd -Force
+            $ssPath = @(Get-Content $ssIni -ErrorAction SilentlyContinue | Where-Object { $_ -match '^ImagesRootPath=' } | ForEach-Object { $_.Substring(15) }) | Select-Object -First 1
+            if ($ssPath) { Add-R 'Wallpaper' 'Slideshow folder' $ssPath $(if ($ssPath -match '\\OneDrive') { 'IN-ONEDRIVE' } else { 'OK' }) }
+        }
+        $null = Export-RegKey 'HKCU\Control Panel\Personalization\Desktop Slideshow' (Join-Path $wd 'DesktopSlideshow.reg')
+        $null = Export-RegKey 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers' (Join-Path $wd 'Wallpapers.reg')
         Add-R 'Wallpaper' 'Current' ("{0} ({1}){2}" -f $wp, $kind, $(if ($wp -match '\\OneDrive') { ' - in OneDrive' } else { '' })) $(if ($wp -match '\\OneDrive') { 'IN-ONEDRIVE' } else { 'OK' })
     } catch { Add-L 'Wallpaper' $_.Exception.Message 'ERROR' }
 
@@ -380,6 +407,19 @@ function Save-ProfileCapture {
         $ssid | Set-Content (Join-Path $out 'WiFi-Profiles.txt') -Encoding ASCII
         Add-R 'WiFi' 'Saved networks (whole PC - survive)' $ssid.Count
     } catch { Add-L 'WiFi' $_.Exception.Message 'ERROR' }
+
+    # ---- Accounts that point at the OLD organization --------------------------------
+    $personal = '(?i)@(gmail|googlemail|outlook|hotmail|live|msn|icloud|me|yahoo|aol|proton(mail)?)\.'
+    foreach ($r in $profRows) {
+        if ($r.SignedInAs -and $r.SignedInAs -notmatch $personal) {
+            $todo.Add(("{0} profile '{1}' is signed in to the work account {2}: after the move, sign it in to the new account (bookmarks come back from the HTML export)." -f $r.Browser, $r.ProfileDir, $r.SignedInAs))
+        }
+    }
+    foreach ($o in @($od)) {
+        if ($o -and $o.Account -like 'Business*' -and $o.Email) {
+            $todo.Add(("OneDrive is linked to the work account {0} ({1}): after the move, unlink it and sign OneDrive in with the new account; rename (do not delete) the old folder until the user confirms." -f $o.Email, $o.Folder))
+        }
+    }
 
     # ---- Password export list -----------------------------------------------------
     foreach ($p in $pwPages) {
