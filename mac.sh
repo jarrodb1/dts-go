@@ -1,9 +1,9 @@
 #!/bin/bash
 # DTS Go kit for Mac - one-line installer. In Terminal:  /bin/bash -c "$(curl -fsSL https://go.diligenttech.net/mac.sh)"
 # Downloads DTS-GoKit-Mac.tar.gz from https://go.diligenttech.net, checks its SHA-256, unpacks it to /Library/DTS/GoKit/Mac
-# and opens the Go menu (asks for this Mac's administrator password). Built 2026-12-09. Holds no secrets.
+# and opens the Go menu (asks for this Mac's administrator password). Built 2026-12-10. Holds no secrets.
 set -e
-WANT='c1a7e2bb4bd367dd8ef20144c381f4d1263d1866336982017b529805dbf0e052'
+WANT='6016e28c2229f802f22e832600dab6b587dbb25e6706def4d3e6461d376952a8'
 TMP="$(mktemp -d)"
 echo 'Downloading the DTS Go kit for Mac...'
 /usr/bin/curl -fsSL -o "$TMP/kit.tar.gz" 'https://go.diligenttech.net/DTS-GoKit-Mac.tar.gz'

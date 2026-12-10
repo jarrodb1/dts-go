@@ -1,10 +1,10 @@
 # DTS Go kit - one-line installer. Run in PowerShell:  irm https://go.diligenttech.net/get.ps1 | iex
 # Downloads DTS-GoKit.zip from https://go.diligenttech.net, checks its SHA-256, unpacks it to
 # C:\ProgramData\DTS\GoKit\DTS-GoKit and opens the Go menu (Go.cmd asks for administrator rights).
-# Built 2026-12-09. Windows PowerShell 5.1 or later. Holds no secrets.
+# Built 2026-12-10. Windows PowerShell 5.1 or later. Holds no secrets.
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-$want = '822f1e9cdb7e58b4244de487a5ba3e7b79c25652a0baec89e7c99323313a373c'
+$want = '69a9dc76caa7cfbbb8bd4167af10e3d5097bc91ca581b99f10e870fe1deff4f9'
 $dir = Join-Path $env:ProgramData 'DTS\GoKit'
 New-Item -ItemType Directory -Path $dir -Force | Out-Null
 $zip = Join-Path $dir 'DTS-GoKit.zip'
