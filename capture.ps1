@@ -11,7 +11,7 @@
     signed in with the OLD account. Read-only: it changes nothing on the PC; it only writes
     its own record folder.
 
-    Output: C:\DTS-PreMove\<user>-<COMPUTER>-<yyyyMMdd-HHmmss>\ - a LOCAL folder on purpose
+    Output: C:\PC-Move\Capture\<user>-<COMPUTER>-<yyyyMMdd-HHmmss>\ - a LOCAL folder on purpose
     (the Desktop may be redirected into the old OneDrive and must not hold the record).
     Results.csv + Log.csv (timestamped), Summary.txt, and per-section files.
 
@@ -36,7 +36,7 @@
 function Save-ProfileCapture {
     [CmdletBinding()]
     param(
-        [string]$OutRoot = 'C:\DTS-PreMove',
+        [string]$OutRoot = 'C:\PC-Move\Capture',   # 2026-12-15: neutral folder name - customers' admins walk through it
         [switch]$NoPrompt
     )
 
